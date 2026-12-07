@@ -180,7 +180,7 @@ function sleepInput(d) {
   <div class="chips">${[4, 5, 6, 7, 8].map(v => `<button class="chip ${d.sleep === v ? 'on' : ''}" data-act="set" data-f="sleep" data-v="${v}">${v}h</button>`).join('')}</div>`;
 }
 function rowItem(r) {
-  return `<div class="li"><div class="grow"><b>${esc(r.item || r.shop)}${isSnack(r) ? '<span class="badge red">ポテチ枠</span>' : ''}</b><span class="t">${esc(r.date.slice(5))}${r.time ? ' ' + esc(r.time) : ''}・${esc(r.shop)}・${esc(r.cat)}</span></div><b class="n">${yen(r.amount)}</b></div>`;
+  return `<div class="li"><div class="grow"><b>${esc(r.item || r.shop)}${isSnack(r) ? '<span class="badge red">消耗食品</span>' : ''}</b><span class="t">${esc(r.date.slice(5))}${r.time ? ' ' + esc(r.time) : ''}・${esc(r.shop)}・${esc(r.cat)}</span></div><b class="n">${yen(r.amount)}</b></div>`;
 }
 function advice(d, t) {
   const a = [];
@@ -208,7 +208,7 @@ V.home = function () {
     <div class="big n">${yen(spent)} <small>/ ${yen(b.amt)}</small></div>
     <div class="bar${rem < 0 ? ' over' : ''}"><div style="width:${pct.toFixed(1)}%"></div></div>
     <div class="grid2"><div class="kpi"><span>残り</span><b class="n" style="color:${rem < 0 ? 'var(--red)' : 'var(--text)'}">${yen(rem)}</b></div><div class="kpi"><span>${isCur && dl > 0 ? '月末まで1日あたり' : '1日平均'}</span><b class="n">${isCur && dl > 0 ? yen(Math.max(0, rem) / dl) : yen(spent / daysIn(m))}</b></div></div>
-    <div class="grid4">${Object.keys(g).map(k => `<div class="kpi"><b class="n">${yen(g[k])}</b><span>${k}</span></div>`).join('')}</div>
+    <div class="grid4">${Object.keys(g).map(k => `<div class="kpi"><b class="n">${yen(g[k])}</b><span>${k === '嗜好品' ? '消耗食品' : k}</span></div>`).join('')}</div>
     <div class="btns" style="align-items:center;margin-top:12px"><span class="t" style="flex:1">${foodBusy ? '支出シートを読み込み中…' : FOOD.at ? '支出シート：' + stamp(FOOD.at) + ' 時点' : '支出シートはまだ読んでいません'}</span><button class="btn g sm" style="flex:none" data-act="food"${foodBusy ? ' disabled' : ''}>更新</button></div>
     ${foodErr ? `<div class="adv warn"><b>支出シートを読めませんでした</b><span>${esc(foodErr)}</span></div>` : ''}
   </div>`;
@@ -273,7 +273,8 @@ V.menu = function () {
     <div class="kv"><span>1日あたり</span><span class="n">${yen(pd)}</span></div><div class="kv"><span>1週間</span><span class="n">${yen(pd * 7)}</span></div><div class="kv"><span>${dm}日分</span><span class="n">${yen(pd * dm)}</span></div>
     <div class="kv"><span>予算との差（予備）</span><span class="n" style="color:${b.amt - pd * dm < 0 ? 'var(--red)' : 'var(--green)'}">${yen(b.amt - pd * dm)}</span></div></div>`;
   h += `<div class="card"><h3>ポテチ対策のルール</h3>
-    <div class="adv"><b>ポテチ枠</b><span>週1回・小袋1つまで。資産管理のカテゴリ「嗜好品」で数えます。</span></div>
+    <div class="adv"><b>ポテチ枠</b><span>週1回・小袋1つまで。</span></div>
+    <div class="adv"><b>消耗食品</b><span>資産管理のカテゴリ「嗜好品」（飲み物・お菓子・おつまみなど）は「消耗食品」として、回数と金額を振り返りで見ます。</span></div>
     <div class="adv"><b>欲しくなったら</b><span>水1杯 → 10分待つ → 間食のおにぎりを1個先に食べる。</span></div>
     <div class="adv"><b>買い物</b><span>週1回、リストの物だけ。睡眠が短い日は行かない。</span></div></div>`;
   return h;
@@ -283,15 +284,15 @@ V.sleep = function () {
   const t = todayStr(), d = S.days[t] || {}, days = lastDays(14);
   const vals = days.map(k => S.days[k] && S.days[k].sleep).filter(v => v != null);
   let h = `<div class="card"><h3>今日の睡眠<small>${t.slice(5).replace('-', '/')}</small></h3>${sleepInput(d)}</div>`;
-  h += `<div class="card"><h3>直近14日<small>平均 ${vals.length ? avg(vals).toFixed(1) + '時間' : '—'}</small></h3>${days.map(k => { const s = S.days[k] && S.days[k].sleep; return `<div class="sl"><span class="t">${k.slice(5).replace('-', '/')}</span><span class="tr"><div class="${s != null && s < 5 ? 'low' : ''}" style="width:${s != null ? Math.min(100, s * 10) : 0}%"></div></span><b class="n">${s != null ? s + 'h' : '—'}</b></div>`; }).join('')}<p class="sub" style="margin:10px 0 0">赤は5時間未満の日。ポテチが欲しくなりやすい日です。</p></div>`;
+  h += `<div class="card"><h3>直近14日<small>平均 ${vals.length ? avg(vals).toFixed(1) + '時間' : '—'}</small></h3>${days.map(k => { const s = S.days[k] && S.days[k].sleep; return `<div class="sl"><span class="t">${k.slice(5).replace('-', '/')}</span><span class="tr"><div class="${s != null && s < 5 ? 'low' : ''}" style="width:${s != null ? Math.min(100, s * 10) : 0}%"></div></span><b class="n">${s != null ? s + 'h' : '—'}</b></div>`; }).join('')}<p class="sub" style="margin:10px 0 0">赤は5時間未満の日。塩気の強いものが欲しくなりやすい日です。</p></div>`;
   const sd = {}; FOOD.rows.forEach(r => { if (isSnack(r)) sd[r.date] = 1; });
   const sh = [], ok = [];
   lastDays(28).forEach(k => { const x = S.days[k]; if (!x || x.sleep == null) return; const v = sd[k] ? 1 : 0; if (x.sleep < 5) sh.push(v); else if (x.sleep >= 6) ok.push(v); });
-  h += '<div class="card"><h3>睡眠とポテチの関係<small>直近28日</small></h3>';
+  h += '<div class="card"><h3>睡眠と消耗食品の関係<small>直近28日</small></h3>';
   if (sh.length >= 3 && ok.length >= 3) {
     const a1 = avg(sh) * 100, a2 = avg(ok) * 100;
     h += `<div class="kv"><span>5時間未満の日（${sh.length}日）に買った割合</span><span>${Math.round(a1)}%</span></div><div class="kv"><span>6時間以上の日（${ok.length}日）に買った割合</span><span>${Math.round(a2)}%</span></div>
-      <div class="adv"><b>${a1 - a2 >= 20 ? '寝不足の日にポテチを買いやすい傾向があります' : '今のところ、睡眠との強い関係は見えません'}</b><span>資産管理の「嗜好品」で数えています。日数が少ないうちは目安です。</span></div>`;
+      <div class="adv"><b>${a1 - a2 >= 20 ? '寝不足の日に消耗食品を買いやすい傾向があります' : '今のところ、睡眠との強い関係は見えません'}</b><span>資産管理の「嗜好品」で数えています。日数が少ないうちは目安です。</span></div>`;
   } else h += `<div class="sub">比べるには、5時間未満の日と6時間以上の日が、それぞれ3日以上必要です（今：${sh.length}日と${ok.length}日）。</div>`;
   return h + '</div>';
 };
@@ -315,10 +316,11 @@ V.review = function () {
     <div class="kv"><span>平均睡眠</span><span>${sleeps.length ? avg(sleeps).toFixed(1) + '時間' : '—'}</span></div>
     <div class="kv"><span>平均体調</span><span>${conds.length ? avg(conds).toFixed(1) + ' / 5' : '—'}</span></div>
     <div class="kv"><span>食費（1日平均）</span><span class="n">${yen(ft)}（${yen(ft / 14)}）</span></div>
-    <div class="kv"><span>ポテチ枠の購入</span><span class="n">${snacks.length}回・${yen(snacks.reduce((a, r) => a + r.amount, 0))}</span></div>
-    <div class="kv"><span>ポテチを買わなかった日</span><span style="color:var(--green)">${days.filter(k => !sd[k]).length} / 14日</span></div></div>`;
+    <div class="kv"><span>消耗食品の購入</span><span class="n">${snacks.length}回・${yen(snacks.reduce((a, r) => a + r.amount, 0))}</span></div>
+    <div class="kv"><span>消耗食品を買わなかった日</span><span style="color:var(--green)">${days.filter(k => !sd[k]).length} / 14日</span></div></div>`;
   const w = lastDays(7), wn = FOOD.rows.filter(r => isSnack(r) && w.indexOf(r.date) >= 0).length;
-  h += `<div class="card"><h3>ポテチ枠<small>直近7日</small></h3>${wn <= 1 ? `<div class="adv"><b>枠の中です（${wn}回 / 週1回）</b><span>このまま続けましょう。</span></div>` : `<div class="adv warn"><b>ポテチ枠（週1回）を超えています</b><span>直近7日で${wn}回。買い物の前に、リストにない物は買わないと決めてください。</span></div>`}</div>`;
+  const wa=FOOD.rows.filter(r => isSnack(r) && w.indexOf(r.date) >= 0).reduce((a, r) => a + r.amount, 0);
+  h += `<div class="card"><h3>消耗食品<small>直近7日</small></h3><div class="kv"><span>回数</span><span class="n">${wn}回</span></div><div class="kv"><span>金額</span><span class="n">${yen(wa)}</span></div></div>`;
   return h;
 };
 

@@ -1,6 +1,6 @@
 // 食事ログ Service Worker（オフライン起動・更新）
 // 同じGitHub Pagesの他アプリとぶつからないよう、キャッシュ名は必ず「ml-」で始め、消すのも「ml-」だけ
-const VERSION = 'ml-v1.0.0';
+const VERSION = 'ml-v1.0.1';
 const CORE = ['./', './index.html', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
